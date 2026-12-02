@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poster QR | Layanan Pendataan kantor wilayah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700&amp;display=swap">
+  <style>
+    :root {
+      --bps-blue: #0093DD;
+      --bps-orange: #EB891B;
+      --bps-green: #68B92E;
+      --primary: #075E8A;
+      --ink: #17324D;
+      --muted: #536779;
+      --page: #E7EFF3;
+      --paper: #FFFFFF;
+      --paper-blue: #F2F6F8;
+      --line: #B8CBD5;
+      --font-brand: "Inter", "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--page); }
+    body {
+      min-width: 320px;
+      margin: 0;
+      padding: 24px;
+      color: var(--ink);
+      background: var(--page);
+      font-family: "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .page {
+      display: grid;
+      justify-items: center;
+      gap: 24px;
+      width: min(100%, 1080px);
+      min-width: 0;
+      margin: 0 auto;
+    }
+    .poster-canvas {
+      display: grid;
+      grid-template-rows: 10px auto auto 1fr auto;
+      width: 100%;
+      min-width: 0;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .poster-rail {
+      display: grid;
+      grid-template-columns: 3fr 1fr 1fr;
+    }
+    .poster-rail span:nth-child(1) { background: var(--bps-blue); }
+    .poster-rail span:nth-child(2) { background: var(--bps-orange); }
+    .poster-rail span:nth-child(3) { background: var(--bps-green); }
+    .poster-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 0;
+      padding: 42px 64px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 16px; }
+    .brand-logo { display: inline-flex; flex: 0 0 auto; }
+    .brand-logo img { display: block; width: 78px; height: auto; }
+    .agency-name {
+      display: grid;
+      gap: 3px;
+      font-family: var(--font-brand);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+    }
+    .agency-name strong {
+      color: var(--primary);
+      font-size: 21px;
+      letter-spacing: 0.12em;
+    }
+    .poster-meta {
+      display: grid;
+      gap: 4px;
+      padding-top: 4px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      text-align: right;
+      text-transform: uppercase;
+    }
+    .poster-title-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+      align-items: end;
+      gap: 48px;
+      min-width: 0;
+      padding: 38px 64px 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .poster-title-band > * { min-width: 0; }
+    .poster-kicker {
+      margin: 0 0 13px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .poster-title-band h1 {
+      max-width: 13ch;
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(40px, 4.8vw, 64px);
+      letter-spacing: -0.05em;
+      line-height: 0.98;
+    }
+    /* Bagian tahun dibuat lebih kecil dan berwarna primer agar judul tetap terbaca sebagai
+       satu kesatuan tanpa memaksa pita judul tumbuh menjadi lima baris. */
+    .poster-title-sub {
+      display: block;
+      margin-top: 12px;
+      color: var(--primary);
+      font-size: 0.44em;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .poster-lead {
+      max-width: 28ch;
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      border-left: 4px solid var(--bps-orange);
+      font-size: 20px;
+      line-height: 1.45;
+    }
+    .poster-content {
+      display: grid;
+      grid-template-columns: minmax(0, 0.62fr) minmax(380px, 1.38fr);
+      align-items: center;
+      gap: 44px;
+      min-width: 0;
+      padding: 36px 64px 34px;
+    }
+    .field-guide {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    /* Garis aksen menempel pada judul, bukan pada tepi atas kolom. Saat kolom
+       diregangkan setinggi panel QR, aksen yang dipasang di tepi akan terpisah jauh
+       dari teksnya dan meninggalkan ruang kosong di tengah poster. */
+    .field-guide h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    .field-guide h2::before {
+      content: '';
+      display: block;
+      width: 72px;
+      height: 4px;
+      margin-bottom: 20px;
+      background: var(--primary);
+    }
+    .guide-list {
+      display: grid;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .guide-step {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .guide-step:last-child { border-bottom: 0; }
+    .guide-step-number {
+      color: var(--primary);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .guide-step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    /* Yang membatasi ukuran QR adalah lebar kolomnya, bukan tinggi baris. Karena itu kolom
+       QR diberi porsi lebar yang besar dan panelnya tetap digerakkan lebar, supaya kode
+       sebesar mungkin dan sisa ruang vertikal poster tinggal sedikit. */
+    .qr-column {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      min-width: 0;
+    }
+    .qr-label {
+      width: 100%;
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .qr-panel {
+      width: min(100%, 640px);
+      min-width: 0;
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+    }
+    #qrcode {
+      display: grid;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: 1;
+      place-items: center;
+    }
+    #qrcode svg { display: block; width: 100%; max-width: 100%; height: auto; }
+    .qr-fallback {
+      margin: 0;
+      color: #B42318;
+      font-size: 14px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .qr-note {
+      margin: 14px 0 0;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .url-band {
+      display: grid;
+      grid-template-columns: minmax(170px, 0.34fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 28px;
+      padding: 20px 64px 24px;
+      background: var(--paper-blue);
+      border-top: 1px solid var(--line);
+    }
+    .url-heading { display: grid; gap: 4px; }
+    .url-label {
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .url-help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .url-link {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-decoration: none;
+    }
+    .poster-tools {
+      display: grid;
+      gap: 10px;
+      width: min(100%, 680px);
+      padding: 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .poster-tools label { color: var(--ink); font-size: 14px; font-weight: 700; }
+    #captionText {
+      width: 100%;
+      min-height: 128px;
+      padding: 12px;
+      color: var(--ink);
+      background: var(--paper-blue);
+      border: 1px solid var(--line);
+      border-radius: 0;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    #copyCaption {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      color: #FFFFFF;
+      background: var(--primary);
+      border: 0;
+      border-radius: 0;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #copyCaption:focus-visible { outline: 3px solid #00689D; outline-offset: 2px; }
+    #copyStatus { min-height: 20px; margin: 0; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      .poster-canvas { aspect-ratio: auto; }
+      .poster-header {
+        align-items: flex-start;
+        padding: 28px 24px 22px;
+      }
+      .brand-lockup { gap: 12px; }
+      .brand-logo img { width: 60px; }
+      .agency-name { font-size: 11px; }
+      .agency-name strong { font-size: 15px; }
+      .poster-meta { display: none; }
+      .poster-title-band {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 28px 24px 24px;
+      }
+      .poster-title-band h1 {
+        max-width: none;
+        overflow-wrap: anywhere;
+        font-size: 46px;
+      }
+      .poster-lead { font-size: 17px; }
+      .poster-content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding: 28px 24px 30px;
+      }
+      .qr-column { order: -1; }
+      .qr-panel { width: min(100%, 520px); padding: 18px; }
+      .guide-step p { font-size: 15px; }
+      .url-band {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding: 18px 24px 24px;
+      }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { padding: 0; background: #FFFFFF; }
+      .page { display: block; width: 100%; }
+      .poster-canvas {
+        width: 190mm;
+        height: 237.5mm;
+        margin: 0 auto;
+        border: 0;
+      }
+      .poster-tools { display: none; }
+      .poster-header { padding-top: 42px; }
+    }
+
+    html.export body { padding: 0; background: #FFFFFF; }
+    html.export .page { display: block; width: 1080px; }
+    html.export .poster-canvas {
+      width: 1080px;
+      height: 1350px;
+      aspect-ratio: auto;
+      border: 0;
+    }
+    html.export .poster-tools { display: none; }
+
+    html.print-view body { padding: 0; background: #FFFFFF; }
+    html.print-view .page { display: block; width: min(100%, 1080px); }
+    html.print-view .poster-tools { display: none; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="poster-canvas" id="poster" aria-labelledby="poster-title">
+      <div class="poster-rail" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <header class="poster-header">
+        <div class="brand-lockup">
+          <?!= include('Logo') ?>
+          <div class="agency-name">
+            <span>BADAN PUSAT STATISTICS</span>
+            <strong>KOTA BAUBAU</strong>
+          </div>
+        </div>
+        <div class="poster-meta">
+          <span>Layanan publik</span>
+          <span>Formulir digital</span>
+        </div>
+      </header>
+
+      <section class="poster-title-band">
+        <div>
+          <p class="poster-kicker">Formulir pendataan keluarga</p>
+          <h1 id="poster-title">Layanan Pendataan <span class="poster-title-sub">annual economic census</span></h1>
+        </div>
+        <p class="poster-lead">Buka formulir pendataan keluarga kantor wilayah.</p>
+      </section>
+
+      <div class="poster-content">
+        <section class="field-guide" aria-labelledby="guide-title">
+          <h2 id="guide-title">Cara membuka formulir</h2>
+          <ol class="guide-list">
+            <li class="guide-step">
+              <span class="guide-step-number" aria-hidden="true">01</span>
+              <p>Buka kamera HP.</p>
+            </li>
+            <li class="guide-step">
+              <span class="guide-step-number" aria-hidden="true">02</span>
+              <p>Arahkan ke kode QR.</p>
+            </li>
+            <li class="guide-step">
+              <span class="guide-step-number" aria-hidden="true">03</span>
+              <p>Ketuk tautan yang muncul.</p>
+            </li>
+          </ol>
+        </section>
+
+        <div class="qr-column">
+          <p class="qr-label">Pindai kode QR</p>
+          <div class="qr-panel">
+            <div id="qrcode" aria-label="Kode QR untuk membuka formulir layanan pendataan"></div>
+            <p id="qrFallback" class="qr-fallback" hidden>Kode QR belum dapat dibuat. Gunakan tautan di bawah.</p>
+          </div>
+          <p class="qr-note">Pindai dengan kamera HP</p>
+        </div>
+      </div>
+
+      <footer class="url-band">
+        <div class="url-heading">
+          <span class="url-label">Tautan formulir</span>
+          <span class="url-help">Jika QR tidak terbaca, buka tautan ini.</span>
+        </div>
+        <a id="urlLink" class="url-link" href="#" target="_blank" rel="noopener"></a>
+      </footer>
+    </section>
+
+    <section class="poster-tools noprint" aria-labelledby="caption-title">
+      <label id="caption-title" for="captionText">Caption WhatsApp</label>
+      <textarea id="captionText" readonly></textarea>
+      <button id="copyCaption" type="button">Salin caption</button>
+      <p id="copyStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <?!= include('qrcode') ?>
+  <script>
+    // FORM_URL hanya untuk QR: pemindaian tidak boleh bergantung pada pemendek tautan.
+    // DISPLAY_URL untuk yang dibaca dan diketik orang, yaitu teks pita URL dan caption.
+    var FORM_URL = <?!= JSON.stringify(getPublicFormUrl()) ?>;
+    var DISPLAY_URL = <?!= JSON.stringify(getDisplayFormUrl()) ?>;
+    var POSTER_MODE = <?!= JSON.stringify(POSTER_MODE || false) ?>;
+    var EXPORT_MODE = <?!= JSON.stringify(EXPORT_MODE || false) ?>;
+    var query = new URL(window.location.href).searchParams;
+    var referrerQuery = new URLSearchParams();
+    try { referrerQuery = new URL(document.referrer).searchParams; } catch (err) {}
+    if (EXPORT_MODE || query.get('export') === '1' || referrerQuery.get('export') === '1') document.documentElement.classList.add('export');
+    if (POSTER_MODE || query.get('cetak') === '1' || referrerQuery.get('cetak') === '1') document.documentElement.classList.add('print-view');
+    var qrContainer = document.getElementById('qrcode');
+    var qrFallback = document.getElementById('qrFallback');
+    var urlLink = document.getElementById('urlLink');
+    var captionText = document.getElementById('captionText');
+    var copyCaption = document.getElementById('copyCaption');
+    var copyStatus = document.getElementById('copyStatus');
+
+    urlLink.href = DISPLAY_URL;
+    urlLink.textContent = DISPLAY_URL;
+    captionText.value = 'Form Layanan Pendataan\nkantor wilayah\n\nSilakan buka formulir melalui tautan berikut:\n' + DISPLAY_URL + '\n\nAtau pindai kode QR pada poster.';
+
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(FORM_URL);
+      qr.make();
+      qrContainer.innerHTML = qr.createSvgTag({
+        scalable: true,
+        margin: 4,
+        title: 'Kode QR Form Layanan Pendataan',
+        alt: 'Pindai kode QR untuk membuka formulir layanan pendataan kantor wilayah'
+      });
+    } catch (err) {
+      qrFallback.hidden = false;
+    }
+
+    copyCaption.addEventListener('click', function () {
+      function copied() { copyStatus.textContent = 'Caption berhasil disalin.'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(captionText.value).then(copied).catch(function () { copyStatus.textContent = 'Blok caption lalu salin secara manual.'; });
+        return;
+      }
+      captionText.focus();
+      captionText.select();
+      try { document.execCommand('copy'); copied(); } catch (err) { copyStatus.textContent = 'Blok caption lalu salin secara manual.'; }
+    });
+  </script>
+</body>
+</html>

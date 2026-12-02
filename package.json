@@ -1,0 +1,19 @@
+{
+  "name": "formlayanan",
+  "version": "1.0.0",
+  "description": "Form Layanan Pendataan - Google Apps Script web app",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/validate.test.js test/sheet-write-safety.test.js test/e2e-exhaustive.test.js",
+    "fixture:render": "node test/render-ui-fixture.js",
+    "fixture:serve": "node test/serve-ui-fixture.js",
+    "fixture:smoke": "node test/browser-smoke.js"
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.3.0",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layanan Pendataan SE 2026 | kantor wilayah</title>
+  <style>
+    :root {
+      --bps-blue: #0093DD;
+      --bps-orange: #EB891B;
+      --bps-green: #68B92E;
+      --primary: #075E8A;
+      --primary-hover: #064F75;
+      --primary-active: #043E5C;
+      --focus: #00689D;
+      --ink: #17324D;
+      --muted: #536779;
+      --page: #F3F7FA;
+      --surface: #FFFFFF;
+      --surface-blue: #EAF5FB;
+      --control-border: #7B91A2;
+      --divider: #D7E2EA;
+      --error: #B42318;
+      --error-bg: #FEF3F2;
+      --success: #237A45;
+      --success-bg: #EDF8F1;
+      --gap-field: 24px;
+      --gap-section: 40px;
+      --title-1: clamp(28px, 2.6vw, 34px);
+      --title-2: calc(var(--title-1) * 0.82);
+      --font-brand: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--page); }
+    body {
+      min-width: 320px;
+      margin: 0;
+      padding: clamp(12px, 3vw, 32px);
+      color: var(--ink);
+      background: var(--page);
+      font-family: "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .brand-rail {
+      display: grid;
+      grid-template-columns: 3fr 1fr 1fr;
+      width: min(1080px, 100%);
+      height: 5px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 8px 8px 0 0;
+    }
+    .brand-rail span:nth-child(1) { background: var(--bps-blue); }
+    .brand-rail span:nth-child(2) { background: var(--bps-orange); }
+    .brand-rail span:nth-child(3) { background: var(--bps-green); }
+
+    .page-shell {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--divider);
+      border-top: 0;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 16px 40px rgba(12, 53, 77, 0.10);
+    }
+
+    .brand-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 44px 36px 36px;
+      background: var(--surface-blue);
+      border-right: 1px solid var(--divider);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(23, 50, 77, 0.16);
+    }
+    .brand-logo { display: inline-flex; flex: 0 0 auto; }
+    .brand-logo img { display: block; width: 68px; height: auto; }
+    .agency-name {
+      display: grid;
+      gap: 0;
+      color: var(--ink);
+      font-family: var(--font-brand);
+      font-size: 17px;
+      font-style: italic;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      text-transform: uppercase;
+    }
+    .agency-name strong {
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: -0.025em;
+    }
+
+    .eyebrow {
+      margin: 32px 0 8px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .brand-panel h1 {
+      max-width: 9ch;
+      margin: 0;
+      color: var(--ink);
+      font-size: var(--title-1);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+    .service-intro {
+      max-width: 33ch;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    .preparation-note {
+      margin-top: 34px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 147, 221, 0.18);
+      border-radius: 12px;
+    }
+    .preparation-note h2 {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .preparation-note ul {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .data-use-note {
+      margin: auto 0 0;
+      padding-top: 32px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .form-panel {
+      min-width: 0;
+      padding: 44px 48px 32px;
+      background: var(--surface);
+    }
+    .form-header { margin-bottom: var(--gap-section); }
+    .form-header .eyebrow { margin: 0 0 8px; }
+    .form-header h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: var(--title-2);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .required-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .required-mark {
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    form[hidden], .status[hidden] { display: none; }
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    fieldset + fieldset { margin-top: var(--gap-section); }
+    legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 18px;
+      padding: 0;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .section-number {
+      display: inline-grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      color: var(--primary);
+      background: var(--surface-blue);
+      border-radius: 7px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    fieldset:nth-of-type(2) .section-number { color: #9A5B05; background: #FFF4E8; }
+    fieldset:nth-of-type(3) .section-number { color: #237A45; background: #EFF8E9; }
+    fieldset:nth-of-type(4) .section-number { color: #6B3FA0; background: #F3EEFA; }
+
+    .field, .field-grid { min-width: 0; margin-bottom: var(--gap-field); }
+    .field:last-child, .field-grid:last-child { margin-bottom: 0; }
+    .field[hidden] { display: none; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .field-grid .field { margin-bottom: 0; }
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .muted-label {
+      color: var(--muted);
+      font-weight: 400;
+    }
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--control-border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    select:disabled {
+      color: #657989;
+      background: #EEF4F7;
+      cursor: not-allowed;
+    }
+    input::placeholder, textarea::placeholder { color: #5E7181; opacity: 1; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+    button:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .field.has-error input, .field.has-error select, .field.has-error textarea {
+      border-color: var(--error);
+    }
+    .field-help, .field-error {
+      display: block;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .field-error { color: var(--error); font-weight: 600; }
+    .field-error[hidden] { display: none; }
+
+    .submit-area { margin-top: var(--gap-section); }
+    button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 18px;
+      color: #FFFFFF;
+      background: var(--primary);
+      border: 0;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:active { background: var(--primary-active); transform: translateY(1px); }
+    button:disabled { background: #7B91A2; cursor: wait; transform: none; }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+    .spinner[hidden] { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .status h3 { margin: 0; font-size: 15px; line-height: 1.4; }
+    .status p { margin: 5px 0 0; line-height: 1.5; }
+    .status.error { color: var(--error); background: var(--error-bg); border-color: #F1B8B2; }
+    .status.success { color: var(--success); background: var(--success-bg); border-color: #B9DEC4; }
+    .status.neutral { color: var(--muted); background: #F3F7FA; border-color: var(--divider); }
+    #errorSummary { margin: 0 0 24px; }
+    #errorSummary ul { margin: 9px 0 0; padding-left: 20px; }
+    #errorSummary li + li { margin-top: 4px; }
+    #errorSummary a { color: var(--error); font-weight: 700; }
+    .success-actions { margin-top: 18px; }
+    .success-actions button { color: var(--primary); background: transparent; border: 1px solid var(--primary); }
+    .success-actions button:hover { color: #FFFFFF; background: var(--primary); }
+
+    .privacy-note {
+      margin: 28px 0 0;
+      padding-top: 18px;
+      color: var(--muted);
+      border-top: 1px solid var(--divider);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 899px) {
+      .page-shell { grid-template-columns: 1fr; border-radius: 0 0 14px 14px; }
+      .brand-panel { padding: 28px 28px 24px; border-right: 0; border-bottom: 1px solid var(--divider); }
+      .brand-panel .eyebrow { margin-top: 24px; }
+      .brand-panel h1 { max-width: none; }
+      .service-intro { max-width: 60ch; }
+      .preparation-note { margin-top: 22px; }
+      .data-use-note { padding-top: 20px; }
+      .form-panel { padding: 32px 28px 28px; }
+    }
+    @media (max-width: 639px) {
+      :root { --gap-section: 32px; }
+      body { padding: 12px; }
+      .brand-lockup { gap: 12px; padding-bottom: 18px; }
+      .brand-logo img { width: 62px; }
+      .agency-name { font-size: 15px; }
+      .brand-panel { padding: 24px 18px 20px; }
+      .brand-panel .eyebrow { margin-top: 20px; }
+      .service-intro { margin-top: 12px; font-size: 15px; }
+      .preparation-note { padding: 14px; }
+      .form-panel { padding: 28px 18px 24px; }
+      .field-grid { grid-template-columns: 1fr; gap: var(--gap-field); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-rail" aria-hidden="true"><span></span><span></span><span></span></div>
+  <main class="page-shell">
+    <header class="brand-panel" aria-labelledby="page-title">
+      <div class="brand-lockup">
+        <?!= include('Logo') ?>
+        <div class="agency-name">
+          <span>BADAN PUSAT STATISTICS</span>
+          <strong>KOTA BAUBAU</strong>
+        </div>
+      </div>
+      <p class="eyebrow">Layanan publik</p>
+      <h1 id="page-title">Layanan Pendataan SE 2026</h1>
+      <p class="service-intro">Sampaikan informasi keluarga secara lengkap agar dapat ditindaklanjuti oleh petugas kantor wilayah.</p>
+      <section class="preparation-note" aria-labelledby="preparation-title">
+        <h2 id="preparation-title">Siapkan data berikut</h2>
+        <ul>
+          <li>Nama pelapor dan kepala keluarga</li>
+          <li>Alamat keluarga sampai RT/RW</li>
+          <li>Nomor HP aktif yang dapat dihubungi</li>
+        </ul>
+      </section>
+      <p class="data-use-note">Informasi yang dikirim digunakan untuk tindak lanjut layanan pendataan kantor wilayah.</p>
+    </header>
+
+    <section class="form-panel" aria-labelledby="form-title">
+      <header class="form-header">
+        <p class="eyebrow">Formulir pendataan annual economic census</p>
+        <h2 id="form-title">Data Keluarga</h2>
+        <p class="required-note" id="required-note">Kolom bertanda <span class="required-mark" aria-hidden="true">*</span> wajib diisi.</p>
+      </header>
+
+      <div id="errorSummary" class="status error" role="alert" tabindex="-1" hidden></div>
+
+      <form id="form" novalidate aria-describedby="required-note">
+        <fieldset>
+          <legend><span class="section-number">01</span><span>Identitas</span></legend>
+          <div class="field">
+            <label for="namaPelapor">Nama pelapor <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="namaPelapor" name="namaPelapor" type="text" minlength="3" maxlength="100" autocomplete="name" placeholder="Nama lengkap pelapor" required aria-describedby="namaPelapor-help namaPelapor-error">
+            <p class="field-help" id="namaPelapor-help">Gunakan nama lengkap sesuai identitas.</p>
+            <p class="field-error" id="namaPelapor-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="namaKrt">Nama kepala keluarga <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="namaKrt" name="namaKrt" type="text" minlength="3" maxlength="100" autocomplete="off" placeholder="Nama lengkap kepala keluarga" required aria-describedby="namaKrt-help namaKrt-error">
+            <p class="field-help" id="namaKrt-help">Isi nama kepala keluarga yang didata.</p>
+            <p class="field-error" id="namaKrt-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="section-number">02</span><span>Alamat Keluarga</span></legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="kecamatan">Kecamatan <span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="kecamatan" name="kecamatan" required aria-describedby="kecamatan-help kecamatan-error">
+                <option value="">Pilih kecamatan</option>
+              </select>
+              <p class="field-help" id="kecamatan-help">Pilih kecamatan tempat keluarga berada.</p>
+              <p class="field-error" id="kecamatan-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="kelurahan">Kelurahan <span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="kelurahan" name="kelurahan" required disabled aria-describedby="kelurahan-help kelurahan-error">
+                <option value="">Pilih kecamatan terlebih dahulu</option>
+              </select>
+              <p class="field-help" id="kelurahan-help">Daftar kelurahan mengikuti kecamatan yang dipilih.</p>
+              <p class="field-error" id="kelurahan-error" hidden></p>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="rt">RT <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="rt" name="rt" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Contoh: 001" required aria-describedby="rt-help rt-error">
+              <p class="field-help" id="rt-help">1-3 digit angka.</p>
+              <p class="field-error" id="rt-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="rw">RW <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="rw" name="rw" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Contoh: 002" required aria-describedby="rw-help rw-error">
+              <p class="field-help" id="rw-help">1-3 digit angka.</p>
+              <p class="field-error" id="rw-error" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="alamatDetail">Alamat lengkap <span class="muted-label">(opsional)</span></label>
+            <textarea id="alamatDetail" name="alamatDetail" maxlength="255" rows="3" autocomplete="off" placeholder="Nama jalan, lorong, blok, atau nomor rumah" aria-describedby="alamatDetail-help alamatDetail-error"></textarea>
+            <p class="field-help" id="alamatDetail-help">Tambahkan detail alamat jika ada.</p>
+            <p class="field-error" id="alamatDetail-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="section-number">03</span><span>Kontak</span></legend>
+          <div class="field">
+            <label for="noHp">Nomor HP aktif <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="noHp" name="noHp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required aria-describedby="noHp-help noHp-error">
+            <p class="field-help" id="noHp-help">Gunakan nomor yang dapat dihubungi dan diawali 08.</p>
+            <p class="field-error" id="noHp-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="section-number">04</span><span>Keperluan</span></legend>
+          <div class="field">
+            <label for="statusLapor">Keperluan <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="statusLapor" name="statusLapor" required aria-describedby="statusLapor-help statusLapor-error">
+              <option value="">Pilih keperluan</option>
+            </select>
+            <p class="field-help" id="statusLapor-help">Pilih Lainnya untuk menyampaikan saran, aduan, atau pertanyaan kepada petugas kantor wilayah.</p>
+            <p class="field-error" id="statusLapor-error" hidden></p>
+          </div>
+          <div class="field" id="statusLaporLainnyaField" hidden>
+            <label for="statusLaporLainnya">Tuliskan saran, aduan, atau pertanyaan <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="statusLaporLainnya" name="statusLaporLainnya" type="text" maxlength="500" autocomplete="off" placeholder="Tuliskan di sini" aria-describedby="statusLaporLainnya-help statusLaporLainnya-error">
+            <p class="field-help" id="statusLaporLainnya-help">Sampaikan saran, aduan, atau pertanyaan untuk petugas kantor wilayah. Petugas akan menghubungi kembali lewat nomor HP yang diisi di atas.</p>
+            <p class="field-error" id="statusLaporLainnya-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <div class="submit-area">
+          <button type="submit" id="btn">
+            <span id="buttonText">Kirim data</span>
+            <span id="buttonSpinner" class="spinner" aria-hidden="true" hidden></span>
+          </button>
+        </div>
+      </form>
+
+      <div id="msg" class="status" role="status" aria-live="polite" tabindex="-1" hidden></div>
+      <section id="successView" class="status success" tabindex="-1" aria-labelledby="success-title" hidden>
+        <h3 id="success-title">Data berhasil dikirim</h3>
+        <p>Informasi telah tercatat. Terima kasih.</p>
+        <div class="success-actions"><button type="button" id="newEntryButton">Isi data lainnya</button></div>
+      </section>
+      <p class="privacy-note">Data digunakan untuk keperluan pendataan kantor wilayah.</p>
+    </section>
+  </main>
+
+  <script>
+    var LOKASI = <?!= JSON.stringify(LOKASI) ?>;
+    var FORM_URL = <?!= JSON.stringify(ScriptApp.getService().getUrl()) ?>;
+
+    (function () {
+      var form = document.getElementById('form');
+      var kecamatan = document.getElementById('kecamatan');
+      var kelurahan = document.getElementById('kelurahan');
+      var button = document.getElementById('btn');
+      var buttonText = document.getElementById('buttonText');
+      var buttonSpinner = document.getElementById('buttonSpinner');
+      var errorSummary = document.getElementById('errorSummary');
+      var status = document.getElementById('msg');
+      var successView = document.getElementById('successView');
+      var newEntryButton = document.getElementById('newEntryButton');
+      var statusLapor = document.getElementById('statusLapor');
+      var statusLaporLainnyaField = document.getElementById('statusLaporLainnyaField');
+      // Daftar pilihan sengaja diulang di Code.gs; validasi server tidak boleh bergantung
+      // pada daftar yang dikirim browser.
+      var STATUS_LAPOR = ['Belum dikunjungi petugas Office', 'Lainnya'];
+      var STATUS_LAPOR_MANUAL = 'Lainnya';
+      var fieldIds = ['namaPelapor', 'namaKrt', 'kecamatan', 'kelurahan', 'rt', 'rw', 'alamatDetail', 'noHp', 'statusLapor', 'statusLaporLainnya'];
+      var labels = {
+        namaPelapor: 'Nama pelapor',
+        namaKrt: 'Nama kepala keluarga',
+        kecamatan: 'Kecamatan',
+        kelurahan: 'Kelurahan',
+        rt: 'RT',
+        rw: 'RW',
+        alamatDetail: 'Alamat lengkap',
+        noHp: 'Nomor HP aktif',
+        statusLapor: 'Keperluan',
+        statusLaporLainnya: 'Saran, aduan, atau pertanyaan'
+      };
+      var touched = {};
+      var submitting = false;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function collectData() {
+        return {
+          namaPelapor: byId('namaPelapor').value.trim(),
+          namaKrt: byId('namaKrt').value.trim(),
+          kecamatan: kecamatan.value,
+          kelurahan: kelurahan.value,
+          rt: byId('rt').value.trim(),
+          rw: byId('rw').value.trim(),
+          alamatDetail: byId('alamatDetail').value.trim(),
+          noHp: byId('noHp').value.trim(),
+          statusLapor: statusLapor.value,
+          statusLaporLainnya: byId('statusLaporLainnya').value.trim()
+        };
+      }
+
+      function normalizePhone(value) { return String(value || '').replace(/[\s\-]/g, ''); }
+
+      function fieldWrapper(field) { return field.parentElement; }
+
+      function setFieldError(id, message) {
+        var field = byId(id);
+        var wrapper = fieldWrapper(field);
+        var error = byId(id + '-error');
+        wrapper.classList.add('has-error');
+        field.setAttribute('aria-invalid', 'true');
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      function clearFieldError(id) {
+        var field = byId(id);
+        var wrapper = fieldWrapper(field);
+        var error = byId(id + '-error');
+        wrapper.classList.remove('has-error');
+        field.removeAttribute('aria-invalid');
+        error.textContent = '';
+        error.hidden = true;
+      }
+
+      function validateField(id, data) {
+        var value = data[id];
+        if (id === 'namaPelapor' && value.length < 3) return 'Masukkan nama pelapor, minimal 3 karakter.';
+        if (id === 'namaKrt' && value.length < 3) return 'Masukkan nama kepala keluarga, minimal 3 karakter.';
+        if (id === 'kecamatan' && !LOKASI[value]) return 'Pilih kecamatan yang tersedia.';
+        if (id === 'kelurahan' && (!data.kecamatan || !LOKASI[data.kecamatan] || LOKASI[data.kecamatan].indexOf(value) === -1)) return 'Pilih kelurahan yang sesuai dengan kecamatan.';
+        if ((id === 'rt' || id === 'rw') && !/^\d{1,3}$/.test(value)) return 'Isi ' + id.toUpperCase() + ' dengan 1-3 digit angka.';
+        if (id === 'alamatDetail' && value.length > 255) return 'Alamat lengkap maksimal 255 karakter.';
+        if (id === 'noHp' && !/^08\d{8,12}$/.test(normalizePhone(value))) return 'Masukkan nomor HP 10-14 digit yang diawali 08.';
+        if (id === 'statusLapor' && STATUS_LAPOR.indexOf(value) === -1) return 'Pilih keperluan.';
+        if (id === 'statusLaporLainnya') {
+          if (data.statusLapor !== STATUS_LAPOR_MANUAL) return '';
+          if (value.length < 3) return 'Tuliskan saran, aduan, atau pertanyaan, minimal 3 karakter.';
+          if (value.length > 500) return 'Isian maksimal 500 karakter.';
+        }
+        return '';
+      }
+
+      function hideSummary() {
+        errorSummary.hidden = true;
+        errorSummary.textContent = '';
+      }
+
+      function showSummary(errors) {
+        errorSummary.textContent = '';
+        var title = document.createElement('strong');
+        title.textContent = 'Periksa kembali ' + errors.length + ' isian yang belum sesuai.';
+        errorSummary.appendChild(title);
+        var list = document.createElement('ul');
+        errors.forEach(function (item) {
+          var row = document.createElement('li');
+          if (item.id) {
+            var link = document.createElement('a');
+            link.href = '#' + item.id;
+            link.textContent = labels[item.id];
+            link.addEventListener('click', function () { window.setTimeout(function () { byId(item.id).focus(); }, 0); });
+            row.appendChild(link);
+            row.appendChild(document.createTextNode(' - '));
+          }
+          row.appendChild(document.createTextNode(item.message));
+          list.appendChild(row);
+        });
+        errorSummary.appendChild(list);
+        errorSummary.hidden = false;
+      }
+
+      function validateForm(data) {
+        var errors = [];
+        fieldIds.forEach(function (id) {
+          var message = validateField(id, data);
+          if (message) {
+            setFieldError(id, message);
+            errors.push({ id: id, message: message });
+          } else {
+            clearFieldError(id);
+          }
+        });
+        return errors;
+      }
+
+      function showStatus(type, title, detail) {
+        status.className = 'status ' + type;
+        status.textContent = '';
+        var heading = document.createElement('h3');
+        heading.textContent = title;
+        status.appendChild(heading);
+        if (detail) {
+          var paragraph = document.createElement('p');
+          paragraph.textContent = detail;
+          status.appendChild(paragraph);
+        }
+        status.hidden = false;
+      }
+
+      function hideStatus() {
+        status.hidden = true;
+        status.textContent = '';
+      }
+
+      function setSubmitting(value) {
+        submitting = value;
+        button.disabled = value;
+        form.setAttribute('aria-busy', value ? 'true' : 'false');
+        buttonText.textContent = value ? 'Mengirim data...' : 'Kirim data';
+        buttonSpinner.hidden = !value;
+      }
+
+      function populateKelurahan() {
+        kelurahan.innerHTML = '';
+        var prompt = document.createElement('option');
+        prompt.value = '';
+        prompt.textContent = kecamatan.value ? 'Pilih kelurahan' : 'Pilih kecamatan terlebih dahulu';
+        kelurahan.appendChild(prompt);
+        (LOKASI[kecamatan.value] || []).forEach(function (name) {
+          var option = document.createElement('option');
+          option.value = name;
+          option.textContent = name;
+          kelurahan.appendChild(option);
+        });
+        kelurahan.disabled = !kecamatan.value;
+        touched.kelurahan = false;
+        clearFieldError('kelurahan');
+      }
+
+      // Kotak keterangan hanya relevan untuk pilihan manual. Nilainya dikosongkan saat
+      // disembunyikan supaya isian lama tidak ikut terkirim.
+      function syncStatusLaporLainnya() {
+        var manual = statusLapor.value === STATUS_LAPOR_MANUAL;
+        statusLaporLainnyaField.hidden = !manual;
+        if (!manual) {
+          byId('statusLaporLainnya').value = '';
+          touched.statusLaporLainnya = false;
+          clearFieldError('statusLaporLainnya');
+        }
+      }
+
+      function resetFormState() {
+        form.reset();
+        Object.keys(touched).forEach(function (id) { touched[id] = false; });
+        fieldIds.forEach(clearFieldError);
+        populateKelurahan();
+        syncStatusLaporLainnya();
+        hideSummary();
+        hideStatus();
+      }
+
+      Object.keys(LOKASI).sort().forEach(function (name) {
+        var option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        kecamatan.appendChild(option);
+      });
+
+      form.addEventListener('blur', function (event) {
+        if (!event.target.id || fieldIds.indexOf(event.target.id) === -1) return;
+        touched[event.target.id] = true;
+        var data = collectData();
+        var message = validateField(event.target.id, data);
+        if (message) setFieldError(event.target.id, message); else clearFieldError(event.target.id);
+      }, true);
+
+      form.addEventListener('input', function (event) {
+        if (!event.target.id || !touched[event.target.id]) return;
+        var data = collectData();
+        var message = validateField(event.target.id, data);
+        if (message) setFieldError(event.target.id, message); else clearFieldError(event.target.id);
+      });
+
+      STATUS_LAPOR.forEach(function (name) {
+        var option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        statusLapor.appendChild(option);
+      });
+
+      kecamatan.addEventListener('change', populateKelurahan);
+      statusLapor.addEventListener('change', function () {
+        syncStatusLaporLainnya();
+        touched.statusLapor = true;
+        var message = validateField('statusLapor', collectData());
+        if (message) setFieldError('statusLapor', message); else clearFieldError('statusLapor');
+      });
+      kelurahan.addEventListener('change', function () {
+        touched.kelurahan = true;
+        var message = validateField('kelurahan', collectData());
+        if (message) setFieldError('kelurahan', message); else clearFieldError('kelurahan');
+      });
+
+      // Kirim data lewat jembatan HtmlService bila tersedia. google.script.run berjalan
+      // via postMessage ke host Apps Script, jadi tidak ada request lintas situs, cookie
+      // pihak ketiga, atau CORS - jalur yang diblokir Safari saat halaman disajikan dari
+      // iframe googleusercontent.com. fetch hanya dipakai sebagai cadangan di luar
+      // Apps Script, misalnya fixture lokal.
+      function kirimData(data, onResult, onFailure) {
+        var bridge = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+        if (bridge) {
+          bridge
+            .withSuccessHandler(onResult)
+            .withFailureHandler(function () { onFailure('transport'); })
+            .simpanData(data);
+          return;
+        }
+        fetch(FORM_URL, { method: 'POST', body: JSON.stringify(data) }).then(
+          function (response) { return response.json().then(onResult, function () { onFailure('format'); }); },
+          function () { onFailure('transport'); }
+        );
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (submitting) return;
+        hideSummary();
+        hideStatus();
+        var data = collectData();
+        var errors = validateForm(data);
+        if (errors.length) {
+          showSummary(errors);
+          errorSummary.focus();
+          return;
+        }
+
+        setSubmitting(true);
+        kirimData(data, function (result) {
+          setSubmitting(false);
+          if (!result || !result.ok) {
+            var serverErrors = (result && Array.isArray(result.errors) && result.errors.length) ? result.errors : ['Data belum dapat disimpan. Coba lagi beberapa saat.'];
+            showSummary(serverErrors.map(function (message) { return { message: message }; }));
+            errorSummary.focus();
+            return;
+          }
+          form.reset();
+          populateKelurahan();
+          fieldIds.forEach(clearFieldError);
+          form.hidden = true;
+          successView.hidden = false;
+          successView.focus();
+        }, function (reason) {
+          setSubmitting(false);
+          showStatus('error', 'Data belum terkirim', reason === 'format'
+            ? 'Balasan server tidak dapat dibaca. Coba lagi beberapa saat.'
+            : 'Periksa koneksi internet, lalu coba lagi.');
+          status.focus();
+        });
+      });
+
+      newEntryButton.addEventListener('click', function () {
+        successView.hidden = true;
+        form.hidden = false;
+        resetFormState();
+        byId('namaPelapor').focus();
+      });
+    }());
+  </script>
+</body>
+</html>
